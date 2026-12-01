@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FX Convert — Currency Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <div class="logo"><i aria-hidden="true">⇄</i><span>FX Convert</span></div>
+  <nav class="tabs"><a href="#" aria-current="page">Convert</a><a href="#">Rates</a><a href="#">History</a></nav>
+  <span class="badge" id="status" data-s="loading" role="status">Loading…</span>
+</header>
+<main>
+  <section>
+    <h1>Convert currencies</h1>
+    <p class="sub">Check live mid-market exchange rates in real time.</p>
+    <div class="card">
+      <div class="row">
+        <div class="box"><label for="amount">You send</label>
+          <div class="line"><button class="cur" id="fromBtn" aria-label="Choose currency to send"></button>
+          <input class="amt" id="amount" inputmode="decimal" autocomplete="off" value="1000"></div>
+          <small id="fromName"></small></div>
+        <button class="swap" id="swap" aria-label="Swap currencies">⇅</button>
+        <div class="box"><label>They receive</label>
+          <div class="line"><button class="cur" id="toBtn" aria-label="Choose currency to receive"></button>
+          <output class="amt out" id="result">—</output></div>
+          <small id="toName"></small></div>
+      </div>
+      <div class="rate"><div><b id="rateLine">—</b><span id="rateMeta"></span></div></div>
+      <p class="err" id="error" hidden></p>
+      <div class="pad" id="pad"></div>
+    </div>
+  </section>
+  <aside class="card pop"><h2>Popular rates</h2><p class="sub" id="popBase"></p><div id="popList"></div></aside>
+</main>
+<footer class="attr">Rates by <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange Rate API</a></footer>
+<dialog id="picker"><strong>Select currency</strong>
+  <input id="q" placeholder="Search currency or country" aria-label="Search currency"><ul id="list"></ul></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
