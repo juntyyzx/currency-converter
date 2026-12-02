@@ -108,7 +108,9 @@ async function load({ quiet = false } = {}) {
   const seq = ++loadSeq;
   if (!quiet) {
     if (state.data && state.data.base !== state.from) state.data = null;
-    state.status = 'loading'; render();
+    // Render a usable screen immediately. Live data replaces this fallback when available.
+    if (!state.data) state.data = RatesApi.mock(state.from);
+    state.status = 'offline'; render();
   }
   try {
     const data = await RatesApi.getRates(state.from);
@@ -254,7 +256,8 @@ $('pad').onclick = e => {
 /* ============ 9. EVENTS: currency picker ============ */
 let pickCb = null, pickSel = null;
 const picker = $('picker');
-$('.picker-back').onclick = () => picker.close();
+const pickerBack = $('.picker-back');
+if (pickerBack) pickerBack.onclick = () => picker.close();
 function openPicker(selected, cb) { pickCb = cb; pickSel = selected; $('q').value = ''; fillList(''); picker.showModal(); $('q').focus(); }
 function fillList(q) {
   q = q.toLowerCase();
