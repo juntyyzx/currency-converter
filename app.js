@@ -254,12 +254,19 @@ $('pad').onclick = e => {
 /* ============ 9. EVENTS: currency picker ============ */
 let pickCb = null, pickSel = null;
 const picker = $('picker');
+$('.picker-back').onclick = () => picker.close();
 function openPicker(selected, cb) { pickCb = cb; pickSel = selected; $('q').value = ''; fillList(''); picker.showModal(); $('q').focus(); }
 function fillList(q) {
   q = q.toLowerCase();
-  $('list').innerHTML = codes().filter(c => c.toLowerCase().includes(q) || curName(c).toLowerCase().includes(q))
-    .map(c => `<li><button data-c="${c}" aria-selected="${pickSel === c}">${flag(c, true)}<span><b>${c}</b><br><small>${esc(curName(c))}</small></span></button></li>`).join('')
-    || '<li class="empty">No currencies found</li>';
+  const matches = c => c.toLowerCase().includes(q) || curName(c).toLowerCase().includes(q);
+  const all = codes().filter(matches);
+  const popular = POPULAR.filter(c => all.includes(c));
+  const rest = all.filter(c => !popular.includes(c));
+  const row = c => `<li><button data-c="${c}" aria-selected="${pickSel === c}">${flag(c, true)}<span><b>${c}</b><br><small>${esc(curName(c))}</small></span></button></li>`;
+  $('list').innerHTML = [
+    popular.length ? '<li class="picker-label">Popular</li>' + popular.map(row).join('') : '',
+    rest.length ? '<li class="picker-label">All currencies</li>' + rest.map(row).join('') : ''
+  ].join('') || '<li class="empty">No currencies found</li>';
 }
 function pickSide(side, c) {
   const prevFrom = state.from;

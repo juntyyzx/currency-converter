@@ -98,6 +98,80 @@ a{color:inherit}.logo{text-decoration:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:720px){#saveDlg,#listDlg{inset:auto 0 0;transform:none;margin:0;border-radius:28px 28px 0 0;width:100%}}
 
+/* ---- mobile layout from the design reference ---- */
+.mobile-save{display:none}
+.picker-back{display:none}
+@media(max-width:720px){
+  body{background:#F4F6FB;padding-bottom:76px}
+  .nav{min-height:64px;padding:12px 16px;background:var(--card);gap:10px}
+  .logo{gap:0;font-size:20px;letter-spacing:-.02em}
+  .logo i{display:none}
+  .logo span{display:block;font-size:0}
+  .logo span::after{content:'Currency Converter';font-size:20px}
+  .nav .badge{order:4;margin-left:0;padding:6px 10px;font-size:12px}
+  .mobile-save{display:grid;place-items:center;order:3;width:34px;height:34px;margin-left:auto;border:1px solid var(--line);border-radius:50%;color:var(--accent);text-decoration:none;font-size:21px;line-height:1}
+  .menu-toggle{display:none}
+  main{padding:18px 15px 28px}
+  h1{font-size:28px;line-height:1.15}
+  .sub{font-size:13px;margin:4px 0 18px}
+  .view > h1{margin-top:0}
+  #view-convert .card{padding:16px;border-radius:18px}
+  #view-convert .box{padding:14px;border-radius:16px}
+  #view-convert .box label{font-size:11px}
+  #view-convert .line{margin:10px 0}
+  #view-convert .amt{font-size:30px}
+  #view-convert .swap{width:36px;height:36px;font-size:18px;border-width:3px;margin:-24px 0}
+  #view-convert .rate{padding:11px 12px;margin-top:16px;border-radius:12px}
+  #view-convert .rate b{font-size:13px}
+  #view-convert .rate span{font-size:10px}
+  #view-convert .btn.wide{margin-top:12px;padding:12px;font-size:12px}
+  .pop{display:none}
+  .toolbar{gap:8px;margin-bottom:12px}
+  .toolbar .field{padding:11px 12px;font-size:13px}
+  .basebox{padding:5px 6px 5px 9px;font-size:11px;gap:4px}
+  .basebox .cur{padding:3px 5px 3px 3px;font-size:12px}
+  .card.list{border-radius:16px}
+  .rrow{padding:11px 12px;gap:10px}
+  .rrow .v{font-size:14px}
+  .rrow small{font-size:10px}
+  .rrow .go{display:none}
+  .grid{gap:12px}
+  .scard{padding:16px;border-radius:16px;gap:11px}
+  .scard h3{font-size:16px}
+  .scard .big{font-size:25px}
+  .scard small{font-size:11px}
+  .headrow{align-items:center;margin-bottom:14px}
+  .headrow .sub{margin-bottom:0}
+  .headrow .btn.solid#newList{width:34px;height:34px;padding:0;border-radius:50%;font-size:0;flex:none}
+  .headrow .btn.solid#newList::after{content:'+';font-size:24px;font-weight:400;line-height:1}
+  #listDetail .headrow{align-items:center}
+  #listDetail .headrow h1{font-size:22px}
+  #listDetail .acts .btn{padding:7px 9px;font-size:11px}
+  .addform{padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px;border-radius:16px}
+  .addform .name{grid-column:1 / -1;flex:auto}
+  .addform .field{width:auto;flex:auto;padding:11px 12px;font-size:12px}
+  .addform .qty{display:none}
+  .addform .cur{min-width:86px;justify-content:center}
+  .addform .btn{grid-column:1 / -1;padding:11px;font-size:12px}
+  .irow{padding:12px 14px;gap:8px}
+  .irow small{font-size:10px}
+  .irow .v{font-size:12px}
+  .total{padding:14px 16px;border-radius:16px}
+  .total .big{font-size:27px}
+  .back{font-size:12px}
+  .tabbar{padding-top:8px}
+
+  /* Currency selection becomes a full mobile screen like the reference. */
+  #picker{inset:0;width:100%;height:100%;max-width:none;max-height:none;transform:none;border-radius:0;padding:16px;background:var(--bg)}
+  #picker .picker-back{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;font-size:28px;line-height:1;margin-bottom:8px}
+  #picker strong{display:block;text-align:center;margin-top:-34px;font-size:14px}
+  #picker input{margin:22px 0 12px;padding:12px;border-radius:11px;font-size:13px}
+  #picker ul{max-height:calc(100vh - 112px)}
+  #picker li button{padding:9px 10px;font-size:13px}
+  #picker .flag.lg{width:30px;height:30px;font-size:10px}
+  #picker .picker-label{padding:10px 10px 5px;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+}
+
 /* ---- lists ---- */
 .headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}.headrow .sub{margin-bottom:24px}
 .headrow h1{overflow-wrap:anywhere}.headrow .acts .btn{padding:10px 16px;font-size:14px}
@@ -113,3 +187,19 @@ a{color:inherit}.logo{text-decoration:none}
 .total .lbl{color:var(--muted);font-weight:500}.total .note{color:var(--muted);font-size:13px;margin-top:8px}
 .total small{color:var(--muted)}.total .big{font-size:clamp(28px,3.4vw,40px)}
 @media(max-width:960px){.total{position:static}}
+
+/* Keep the reference mobile spacing after the shared desktop component rules. */
+@media(max-width:720px){
+  .toolbar{gap:8px;margin-bottom:12px}
+  .rrow{padding:11px 12px;gap:10px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .scard{padding:16px;border-radius:16px;gap:11px}
+  .headrow{align-items:center;margin-bottom:14px}
+  .addform{padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px;border-radius:16px}
+  .addform .name{grid-column:1 / -1;flex:auto}
+  .addform .field{width:auto;flex:auto;padding:11px 12px;font-size:12px}
+  .addform .qty{display:none}
+  .addform .cur{min-width:86px;justify-content:center}
+  .addform .btn{grid-column:1 / -1;padding:11px;font-size:12px}
+  .irow{padding:12px 14px;gap:8px}
+}

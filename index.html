@@ -17,6 +17,7 @@
     <a href="#lists" data-view="lists">Lists</a>
     <a href="#saved" data-view="saved">Saved</a>
   </nav>
+  <a class="mobile-save" href="#saved" aria-label="Saved conversions">♡</a>
   <span class="badge" id="status" data-s="loading" role="status">Loading…</span>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -125,7 +126,7 @@
 
 <footer class="foot">Rates By <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange Rate API</a></footer>
 
-<dialog id="picker"><strong>Select currency</strong>
+<dialog id="picker"><button class="picker-back" type="button" aria-label="Close currency picker">‹</button><strong>Select currency</strong>
   <input id="q" placeholder="Search currency or country" aria-label="Search currency" autocomplete="off"><ul id="list"></ul></dialog>
 
 <dialog id="listDlg">
