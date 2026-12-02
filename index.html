@@ -9,36 +9,88 @@
 </head>
 <body>
 <header class="nav">
-  <div class="logo"><i aria-hidden="true">⇄</i><span>FX Convert</span></div>
-  <nav class="tabs"><a href="#" aria-current="page">Convert</a><a href="#">Rates</a><a href="#">History</a></nav>
+  <a class="logo" href="#convert"><i aria-hidden="true">⇄</i><span>FX Convert</span></a>
+  <nav class="tabs" aria-label="Main">
+    <a href="#convert" data-view="convert">Convert</a>
+    <a href="#rates" data-view="rates">Rates</a>
+    <a href="#saved" data-view="saved">Saved</a>
+  </nav>
   <span class="badge" id="status" data-s="loading" role="status">Loading…</span>
 </header>
+
 <main>
-  <section>
-    <h1>Convert currencies</h1>
-    <p class="sub">Check live mid-market exchange rates in real time.</p>
-    <div class="card">
-      <div class="row">
-        <div class="box"><label for="amount">You send</label>
-          <div class="line"><button class="cur" id="fromBtn" aria-label="Choose currency to send"></button>
-          <input class="amt" id="amount" inputmode="decimal" autocomplete="off" value="1000"></div>
-          <small id="fromName"></small></div>
-        <button class="swap" id="swap" aria-label="Swap currencies">⇅</button>
-        <div class="box"><label>They receive</label>
-          <div class="line"><button class="cur" id="toBtn" aria-label="Choose currency to receive"></button>
-          <output class="amt out" id="result">—</output></div>
-          <small id="toName"></small></div>
+  <!-- Convert -->
+  <section id="view-convert" class="view two-col">
+    <div>
+      <h1>Convert currencies</h1>
+      <p class="sub">Check live mid-market exchange rates in real time.</p>
+      <div class="card">
+        <div class="row">
+          <div class="box"><label for="amount">You send</label>
+            <div class="line"><button class="cur" id="fromBtn" aria-label="Choose currency to send"></button>
+            <input class="amt" id="amount" inputmode="decimal" autocomplete="off" value="1000"></div>
+            <small id="fromName"></small></div>
+          <button class="swap" id="swap" aria-label="Swap currencies">⇅</button>
+          <div class="box"><label>They receive</label>
+            <div class="line"><button class="cur" id="toBtn" aria-label="Choose currency to receive"></button>
+            <output class="amt out" id="result">—</output></div>
+            <small id="toName"></small></div>
+        </div>
+        <div class="rate"><div><b id="rateLine">—</b><span id="rateMeta"></span></div></div>
+        <button class="btn ghost wide" id="saveBtn">🔖 Save conversion</button>
+        <p class="err" id="error" hidden></p>
+        <div class="pad" id="pad"></div>
       </div>
-      <div class="rate"><div><b id="rateLine">—</b><span id="rateMeta"></span></div></div>
-      <p class="err" id="error" hidden></p>
-      <div class="pad" id="pad"></div>
+    </div>
+    <aside class="card pop"><h2>Popular rates</h2><p class="sub" id="popBase"></p><div id="popList"></div></aside>
+  </section>
+
+  <!-- Rates -->
+  <section id="view-rates" class="view" hidden>
+    <h1>Exchange rates</h1>
+    <p class="sub">Every currency against your base — 160+ currencies supported.</p>
+    <div class="toolbar">
+      <input class="field" id="rSearch" type="search" placeholder="Search currency or country" aria-label="Search currencies" autocomplete="off">
+      <div class="basebox"><span>Base</span><button class="cur" id="rBase" aria-label="Choose base currency"></button></div>
+    </div>
+    <div class="card list" id="rateRows"></div>
+  </section>
+
+  <!-- Saved -->
+  <section id="view-saved" class="view" hidden>
+    <h1>Saved conversions</h1>
+    <p class="sub">Your named conversions, recalculated with the latest rates.</p>
+    <div class="grid" id="savedList"></div>
+    <div class="card empty-state" id="savedEmpty" hidden>
+      <b>Nothing saved yet</b>
+      <p class="sub">Make a conversion and press “Save conversion” to give it a name.</p>
+      <a class="btn solid" href="#convert">Go to converter</a>
     </div>
   </section>
-  <aside class="card pop"><h2>Popular rates</h2><p class="sub" id="popBase"></p><div id="popList"></div></aside>
 </main>
-<footer class="attr">Rates by <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange Rate API</a></footer>
+
+<nav class="tabbar" aria-label="Main (mobile)">
+  <a href="#convert" data-view="convert"><span aria-hidden="true">⇄</span>Convert</a>
+  <a href="#rates" data-view="rates"><span aria-hidden="true">📈</span>Rates</a>
+  <a href="#saved" data-view="saved"><span aria-hidden="true">🔖</span>Saved</a>
+</nav>
+
+<footer class="foot">Rates By <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange Rate API</a></footer>
+
 <dialog id="picker"><strong>Select currency</strong>
-  <input id="q" placeholder="Search currency or country" aria-label="Search currency"><ul id="list"></ul></dialog>
+  <input id="q" placeholder="Search currency or country" aria-label="Search currency" autocomplete="off"><ul id="list"></ul></dialog>
+
+<dialog id="saveDlg">
+  <form id="saveForm" method="dialog">
+    <strong id="saveTitle">Save conversion</strong>
+    <p class="preview" id="savePreview"></p>
+    <label for="saveName">Name</label>
+    <input id="saveName" maxlength="40" autocomplete="off" required>
+    <div class="btns"><button type="button" class="btn" id="saveCancel">Cancel</button><button class="btn solid">Save</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="app.js"></script>
 </body>
