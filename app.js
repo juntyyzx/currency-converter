@@ -9,7 +9,8 @@ const CONFIG = {
   REFRESH_MS: 60 * 60_000,      // background refresh interval
   REQUEST_TIMEOUT_MS: 8_000,    // abort a hanging request
   FALLBACK_TO_MOCK: true,       // show demo rates when the API is unreachable
-  STORAGE_KEY: 'fx.saved.v1'    // localStorage key for saved conversions
+  STORAGE_KEY: 'fx.saved.v1',   // localStorage key for saved conversions
+  LISTS_KEY: 'fx.lists.v1'      // localStorage key for shopping lists
 };
 
 /* ============ 2. STATIC DATA ============
@@ -83,10 +84,13 @@ const Store = {
   save(list) { try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(list)); } catch { toast('Could not save: browser storage is unavailable'); } }
 };
 
+Store.loadLists = () => { try { const v = JSON.parse(localStorage.getItem(CONFIG.LISTS_KEY)); return Array.isArray(v) ? v : []; } catch { return []; } };
+Store.saveLists = list => { try { localStorage.setItem(CONFIG.LISTS_KEY, JSON.stringify(list)); } catch { toast('Could not save: browser storage is unavailable'); } };
+
 /* ============ 5. STATE + LOGIC ============ */
 const $ = id => document.getElementById(id);
-const VIEWS = ['convert', 'rates', 'saved'];
-const state = { view:'convert', from:'USD', to:'EUR', amount:'1000', data:null, status:'loading', saved:Store.load(), rateQuery:'' };
+const VIEWS = ['convert', 'rates', 'lists', 'saved'];
+const state = { view:'convert', from:'USD', to:'EUR', amount:'1000', data:null, status:'loading', saved:Store.load(), lists:Store.loadLists(), listId:null, itemCur:null, rateQuery:'' };
 const fmt = (n, d = 2) => new Intl.NumberFormat('en-US', { minimumFractionDigits:d, maximumFractionDigits:d }).format(n);
 const fmtIn = n => new Intl.NumberFormat('en-US', { maximumFractionDigits:2 }).format(n);
 const fmtAuto = n => fmt(n, n >= 1 ? 2 : n >= 0.01 ? 4 : 6);
@@ -130,6 +134,7 @@ function render() {
   renderNav(); renderBadge();
   if (state.view === 'convert') renderConvert();
   else if (state.view === 'rates') renderRates();
+  else if (state.view === 'lists') renderLists();
   else renderSaved();
 }
 
@@ -206,8 +211,10 @@ function toast(msg) {
 
 /* ============ 7. ROUTING (#convert, #rates, #saved) ============ */
 function route() {
-  const v = location.hash.slice(1);
+  const [v, id] = location.hash.slice(1).split('/');
   state.view = VIEWS.includes(v) ? v : 'convert';
+  if (state.listId !== (id || null)) state.itemCur = null;
+  state.listId = state.view === 'lists' && id ? id : null;
   render(); window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -231,24 +238,27 @@ $('pad').onclick = e => {
 };
 
 /* ============ 9. EVENTS: currency picker ============ */
-let side = 'from';
+let pickCb = null, pickSel = null;
 const picker = $('picker');
-function openPicker(s) { side = s; $('q').value = ''; fillList(''); picker.showModal(); $('q').focus(); }
+function openPicker(selected, cb) { pickCb = cb; pickSel = selected; $('q').value = ''; fillList(''); picker.showModal(); $('q').focus(); }
 function fillList(q) {
   q = q.toLowerCase();
   $('list').innerHTML = codes().filter(c => c.toLowerCase().includes(q) || curName(c).toLowerCase().includes(q))
-    .map(c => `<li><button data-c="${c}" aria-selected="${state[side] === c}">${flag(c, true)}<span><b>${c}</b><br><small>${esc(curName(c))}</small></span></button></li>`).join('')
+    .map(c => `<li><button data-c="${c}" aria-selected="${pickSel === c}">${flag(c, true)}<span><b>${c}</b><br><small>${esc(curName(c))}</small></span></button></li>`).join('')
     || '<li class="empty">No currencies found</li>';
 }
-$('fromBtn').onclick = () => openPicker('from'); $('toBtn').onclick = () => openPicker('to');
-$('rBase').onclick = () => openPicker('from');
+function pickSide(side, c) {
+  const prevFrom = state.from;
+  if (c === state[side === 'from' ? 'to' : 'from']) [state.from, state.to] = [state.to, state.from]; else state[side] = c;
+  if (state.from !== prevFrom) load(); else render(); // base unchanged → no refetch
+}
+$('fromBtn').onclick = () => openPicker(state.from, c => pickSide('from', c));
+$('toBtn').onclick = () => openPicker(state.to, c => pickSide('to', c));
+$('rBase').onclick = () => openPicker(state.from, c => pickSide('from', c));
 $('q').oninput = e => fillList(e.target.value);
 $('list').onclick = e => {
   const c = e.target.closest('[data-c]')?.dataset.c; if (!c) return;
-  const prevFrom = state.from;
-  if (c === state[side === 'from' ? 'to' : 'from']) [state.from, state.to] = [state.to, state.from]; else state[side] = c;
-  picker.close();
-  if (state.from !== prevFrom) load(); else render(); // base unchanged → no refetch
+  picker.close(); pickCb?.(c);
 };
 
 /* ============ 10. EVENTS: rates tab ============ */
@@ -295,7 +305,95 @@ $('savedList').onclick = e => {
   }
 };
 
-[picker, saveDlg].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+/* ============ 10b. LISTS — items priced in different currencies, one total ============ */
+const listDlg = $('listDlg');
+let listEditId = null;
+const getList = id => state.lists.find(l => l.id === id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const touch = l => { l.updatedAt = new Date().toISOString(); Store.saveLists(state.lists); };
+const parseNum = s => parseFloat(String(s).replace(',', '.'));
+// rates are quoted FROM the list's target currency, so an amount in X is amount / rates[X]
+const toTarget = (amount, cur, target, rates) => cur === target ? amount : rates?.[cur] ? amount / rates[cur] : null;
+function listTotals(list, rates) {
+  let total = 0, missing = 0;
+  for (const it of list.items) { const v = toTarget(it.price * it.qty, it.currency, list.target, rates); if (v == null) missing++; else total += v; }
+  return { total, missing };
+}
+
+let listSeq = 0;
+async function renderLists() {
+  const seq = ++listSeq, list = state.listId ? getList(state.listId) : null;
+  if (state.listId && !list) { location.hash = '#lists'; return; }
+  $('listOverview').hidden = !!list; $('listDetail').hidden = !list;
+  if (list) return renderListDetail(list, seq);
+  $('listsEmpty').hidden = state.lists.length > 0;
+  const targets = [...new Set(state.lists.map(l => l.target))];
+  const got = await Promise.all(targets.map(t => RatesApi.getRates(t).catch(() => null)));
+  if (seq !== listSeq) return;
+  const by = Object.fromEntries(targets.map((t, i) => [t, got[i]]));
+  $('listCards').innerHTML = state.lists.map(l => {
+    const { total, missing } = listTotals(l, by[l.target]?.rates), n = l.items.length, ok = !n || (by[l.target] && !missing);
+    return `<a class="scard lcard" href="#lists/${l.id}"><div class="top"><h3>${esc(l.name)}</h3></div>
+      <small>${n} ${n === 1 ? 'item' : 'items'}</small><div class="big">${ok ? '≈ ' + fmtAuto(total) : '—'} ${l.target}</div>
+      <small>Updated ${dateShort(l.updatedAt)}</small></a>`;
+  }).join('');
+}
+
+async function renderListDetail(list, seq) {
+  $('lName').textContent = list.name;
+  $('lTarget').innerHTML = `${flag(list.target)}${list.target} ▾`;
+  const cur = state.itemCur || list.target;
+  $('itemCur').innerHTML = `${flag(cur)}${cur} ▾`;
+  let data = null; try { data = await RatesApi.getRates(list.target); } catch { /* shown as missing below */ }
+  if (seq !== listSeq) return;
+  const rates = data?.rates;
+  $('itemsEmpty').hidden = list.items.length > 0;
+  $('itemRows').innerHTML = list.items.map(it => {
+    const v = toTarget(it.price * it.qty, it.currency, list.target, rates);
+    return `<div class="irow" data-id="${it.id}"><div class="grow"><b>${esc(it.name)}</b>
+      <small>${fmtIn(it.price)} ${it.currency}${it.qty > 1 ? ` × ${it.qty}` : ''}</small></div>
+      <div class="v">${v == null ? '—' : fmtAuto(v)} ${list.target}</div>
+      <button class="ib" data-del aria-label="Remove ${esc(it.name)}">${ICON.trash}</button></div>`;
+  }).join('');
+  const { total, missing } = listTotals(list, rates);
+  $('lTotal').textContent = `${fmtAuto(total)} ${list.target}`;
+  $('lCount').textContent = `${list.items.length} ${list.items.length === 1 ? 'item' : 'items'}`;
+  $('lNote').textContent = !data ? 'Rates unavailable — totals could not be calculated.'
+    : missing ? `${missing} item(s) not included: no rate for their currency.`
+    : data.source === 'mock' ? 'Demo rates — the total is approximate.'
+    : `Mid-market rates · Updated ${dateShort(data.updatedAt)}`;
+}
+
+$('newList').onclick = () => { listEditId = null; $('listTitle').textContent = 'New list'; $('listName').value = ''; listDlg.showModal(); $('listName').focus(); };
+$('lRename').onclick = () => { const l = getList(state.listId); if (!l) return; listEditId = l.id; $('listTitle').textContent = 'Rename list'; $('listName').value = l.name; listDlg.showModal(); $('listName').select(); };
+$('listCancel').onclick = () => listDlg.close();
+$('listForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('listName').value.trim().slice(0, 40); if (!name) return;
+  if (listEditId) { const l = getList(listEditId); l.name = name; touch(l); listDlg.close(); renderLists(); return; }
+  const l = { id: uid(), name, target: 'USD', items: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  state.lists.unshift(l); Store.saveLists(state.lists); listDlg.close(); location.hash = '#lists/' + l.id;
+};
+$('lDelete').onclick = () => {
+  const l = getList(state.listId); if (!l || !confirm(`Delete list “${l.name}” and its ${l.items.length} item(s)?`)) return;
+  state.lists = state.lists.filter(x => x.id !== l.id); Store.saveLists(state.lists); location.hash = '#lists';
+};
+$('lTarget').onclick = () => { const l = getList(state.listId); if (l) openPicker(l.target, c => { l.target = c; touch(l); renderLists(); }); };
+$('itemCur').onclick = () => { const l = getList(state.listId); if (l) openPicker(state.itemCur || l.target, c => { state.itemCur = c; renderLists(); }); };
+$('itemForm').onsubmit = e => {
+  e.preventDefault();
+  const l = getList(state.listId); if (!l) return;
+  const price = parseNum($('itemPrice').value), qty = Math.max(1, parseInt($('itemQty').value, 10) || 1);
+  if (!isFinite(price) || price < 0) { toast('Enter a valid price'); $('itemPrice').focus(); return; }
+  l.items.push({ id: uid(), name: $('itemName').value.trim().slice(0, 60) || 'Item', price, currency: state.itemCur || l.target, qty });
+  touch(l); $('itemName').value = ''; $('itemPrice').value = ''; $('itemQty').value = '1'; $('itemName').focus(); renderLists();
+};
+$('itemRows').onclick = e => {
+  const id = e.target.closest('[data-del]') && e.target.closest('[data-id]')?.dataset.id; if (!id) return;
+  const l = getList(state.listId); l.items = l.items.filter(i => i.id !== id); touch(l); renderLists();
+};
+
+[picker, saveDlg, listDlg].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 
 /* ============ 12. START ============ */
 route();

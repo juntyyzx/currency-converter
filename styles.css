@@ -84,3 +84,19 @@ a{color:inherit}.logo{text-decoration:none}
 .toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:720px){#saveDlg{margin:auto auto 0;border-radius:28px 28px 0 0;width:100%}}
+
+/* ---- lists ---- */
+.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}.headrow .sub{margin-bottom:24px}
+.headrow h1{overflow-wrap:anywhere}.headrow .acts .btn{padding:10px 16px;font-size:14px}
+.back{display:inline-block;margin-bottom:12px;color:var(--muted);text-decoration:none;font-weight:500}
+.lcard{text-decoration:none;color:inherit}.lcard:hover{outline:2px solid var(--soft)}
+.stack{display:grid;gap:20px;align-content:start}
+.addform{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px}
+.addform .name{flex:1 1 200px}.addform .field{flex:0 1 120px}.addform .name{flex-basis:200px}.addform .qty{flex:0 0 70px}
+.irow{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line)}.irow:last-child{border:0}
+.irow .grow{flex:1;min-width:0;overflow-wrap:anywhere}.irow small{display:block;color:var(--muted);font-size:13px}
+.irow .v{font-weight:600;text-align:right}
+.total{align-self:start;position:sticky;top:24px;display:grid;gap:8px}
+.total .lbl{color:var(--muted);font-weight:500}.total .note{color:var(--muted);font-size:13px;margin-top:8px}
+.total small{color:var(--muted)}.total .big{font-size:clamp(28px,3.4vw,40px)}
+@media(max-width:960px){.total{position:static}}

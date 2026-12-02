@@ -6,7 +6,6 @@
 <title>FX Convert — Currency Converter</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="icon" href="exchange.png" type="image/svg+xml">
 </head>
 <body>
 <header class="nav">
@@ -14,6 +13,7 @@
   <nav class="tabs" aria-label="Main">
     <a href="#convert" data-view="convert">Convert</a>
     <a href="#rates" data-view="rates">Rates</a>
+    <a href="#lists" data-view="lists">Lists</a>
     <a href="#saved" data-view="saved">Saved</a>
   </nav>
   <span class="badge" id="status" data-s="loading" role="status">Loading…</span>
@@ -57,6 +57,41 @@
     <div class="card list" id="rateRows"></div>
   </section>
 
+  <!-- Lists -->
+  <section id="view-lists" class="view" hidden>
+    <div id="listOverview">
+      <div class="headrow"><div><h1>Shopping lists</h1>
+        <p class="sub">Add items priced in different currencies and get one total.</p></div>
+        <button class="btn solid" id="newList">+ New list</button></div>
+      <div class="grid" id="listCards"></div>
+      <div class="card empty-state" id="listsEmpty" hidden><b>No lists yet</b>
+        <p class="sub">Create a list, e.g. “New PC”, then add parts priced in any currency.</p></div>
+    </div>
+    <div id="listDetail" hidden>
+      <a class="back" href="#lists">← All lists</a>
+      <div class="headrow"><h1 id="lName"></h1>
+        <div class="acts"><button class="btn" id="lRename">Rename</button><button class="btn" id="lDelete">Delete</button></div></div>
+      <div class="two-col">
+        <div class="stack">
+          <form class="card addform" id="itemForm">
+            <input class="field name" id="itemName" placeholder="Item (e.g. Graphics card)" aria-label="Item name" maxlength="60" autocomplete="off">
+            <input class="field" id="itemPrice" inputmode="decimal" placeholder="Price" aria-label="Price" required autocomplete="off">
+            <input class="field qty" id="itemQty" type="number" min="1" value="1" aria-label="Quantity">
+            <button type="button" class="cur" id="itemCur" aria-label="Item currency"></button>
+            <button class="btn solid">Add</button>
+          </form>
+          <div class="card list"><div id="itemRows"></div>
+            <p class="empty" id="itemsEmpty" hidden>No items yet — add the first one above.</p></div>
+        </div>
+        <aside class="card total">
+          <div class="line"><span class="lbl">Total in</span><button class="cur" id="lTarget" aria-label="Total currency"></button></div>
+          <div class="big" id="lTotal">—</div><small id="lCount"></small>
+          <p class="note" id="lNote"></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <!-- Saved -->
   <section id="view-saved" class="view" hidden>
     <h1>Saved conversions</h1>
@@ -73,6 +108,7 @@
 <nav class="tabbar" aria-label="Main (mobile)">
   <a href="#convert" data-view="convert"><span aria-hidden="true">⇄</span>Convert</a>
   <a href="#rates" data-view="rates"><span aria-hidden="true">📈</span>Rates</a>
+  <a href="#lists" data-view="lists"><span aria-hidden="true">🛒</span>Lists</a>
   <a href="#saved" data-view="saved"><span aria-hidden="true">🔖</span>Saved</a>
 </nav>
 
@@ -80,6 +116,15 @@
 
 <dialog id="picker"><strong>Select currency</strong>
   <input id="q" placeholder="Search currency or country" aria-label="Search currency" autocomplete="off"><ul id="list"></ul></dialog>
+
+<dialog id="listDlg">
+  <form id="listForm" method="dialog">
+    <strong id="listTitle">New list</strong>
+    <label for="listName">Name</label>
+    <input id="listName" maxlength="40" placeholder="e.g. New PC" autocomplete="off" required>
+    <div class="btns"><button type="button" class="btn" id="listCancel">Cancel</button><button class="btn solid">Save</button></div>
+  </form>
+</dialog>
 
 <dialog id="saveDlg">
   <form id="saveForm" method="dialog">
