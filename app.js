@@ -145,6 +145,20 @@ function renderNav() {
   VIEWS.forEach(v => { $('view-' + v).hidden = v !== state.view; });
 }
 
+const menu = $('mobileMenu'), menuToggle = $('menuToggle');
+function closeMenu() {
+  menu.hidden = true;
+  menuToggle.setAttribute('aria-expanded', 'false');
+  menuToggle.setAttribute('aria-label', 'Open menu');
+}
+menuToggle.onclick = () => {
+  menu.hidden = !menu.hidden;
+  menuToggle.setAttribute('aria-expanded', String(!menu.hidden));
+  menuToggle.setAttribute('aria-label', menu.hidden ? 'Open menu' : 'Close menu');
+};
+menu.onclick = e => { if (e.target.closest('a')) closeMenu(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
 function renderBadge() {
   const badge = $('status');
   badge.dataset.s = state.status === 'live' ? 'live' : state.status === 'loading' ? 'loading' : 'offline';

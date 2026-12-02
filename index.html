@@ -18,7 +18,17 @@
     <a href="#saved" data-view="saved">Saved</a>
   </nav>
   <span class="badge" id="status" data-s="loading" role="status">Loading…</span>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
 </header>
+
+<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile menu" hidden>
+  <a href="#convert" data-view="convert">⇄ <span>Convert</span></a>
+  <a href="#rates" data-view="rates">📈 <span>Rates</span></a>
+  <a href="#lists" data-view="lists">🛒 <span>Shopping lists</span></a>
+  <a href="#saved" data-view="saved">🔖 <span>History / Saved</span></a>
+</nav>
 
 <main>
   <!-- Convert -->

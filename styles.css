@@ -35,7 +35,7 @@ h1{font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.02em}.sub{co
 .pr .v small{font-size:12px;font-weight:600;color:var(--muted)}
 .pad{display:none;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .pad button{height:52px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:22px;font-weight:500}
-dialog{border:0;border-radius:24px;padding:20px;width:min(420px,calc(100% - 32px));background:var(--card);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.35)}
+dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;border:0;border-radius:24px;padding:20px;width:min(420px,calc(100% - 32px));background:var(--card);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(15,23,42,.5)}
 dialog input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:12px 0}
 dialog ul{list-style:none;padding:0;max-height:50vh;overflow:auto}
@@ -56,6 +56,18 @@ a{color:inherit}.logo{text-decoration:none}
 .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;padding:4px 0}
 .tabbar a span{font-size:20px;line-height:1.2}.tabbar a[aria-current]{color:var(--accent);font-weight:600}
 .foot{text-align:center;color:var(--muted);font-size:12px;padding:8px 16px 28px}.foot a{color:var(--accent)}
+
+/* ---- mobile burger menu ---- */
+.menu-toggle{display:none;width:42px;height:42px;border-radius:12px;background:var(--chip);padding:10px}
+.menu-toggle span{display:block;height:2px;background:currentColor;margin:4px 0;border-radius:2px}
+.mobile-menu{display:none}
+@media(max-width:960px){
+  .menu-toggle{display:block}
+  .mobile-menu{position:absolute;right:16px;top:72px;z-index:10;display:grid;gap:4px;width:min(240px,calc(100% - 32px));padding:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .mobile-menu[hidden]{display:none}
+  .mobile-menu a{padding:12px;border-radius:12px;text-decoration:none;color:var(--muted);font-weight:600}
+  .mobile-menu a[aria-current]{background:var(--soft);color:var(--accent)}
+}
 
 /* ---- rates tab ---- */
 .toolbar{display:flex;gap:16px;align-items:center;margin-bottom:20px}
@@ -84,7 +96,7 @@ a{color:inherit}.logo{text-decoration:none}
 .btns{display:flex;gap:12px}.btns .btn{flex:1;border:0}
 .toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:720px){#saveDlg{margin:auto auto 0;border-radius:28px 28px 0 0;width:100%}}
+@media(max-width:720px){#saveDlg,#listDlg{inset:auto 0 0;transform:none;margin:0;border-radius:28px 28px 0 0;width:100%}}
 
 /* ---- lists ---- */
 .headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}.headrow .sub{margin-bottom:24px}
